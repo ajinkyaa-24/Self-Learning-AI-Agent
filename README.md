@@ -1,40 +1,79 @@
-# How to Build Long-Term Memory for AI Agents with mem0
+# Self-Learning AI Agent
 
-## ChatGPT-Style Web Interface (Quick Start)
+A chat app that uses [Mem0](https://mem0.ai/) to save and recall useful facts across conversations. It includes streaming chat, conversation history, profile IDs, and a memory inspector.
 
-Launch the full web UI (streaming chat, conversation history, multi-user profiles, OSS/Cloud switcher, and Live Memory Inspector):
+## Run it locally
+
+### Requirements
+
+- Python 3.11 or newer
+- [Ollama](https://ollama.com/) for local AI, or an OpenAI API key
+- Docker is optional; without it, the app uses embedded Qdrant storage
+
+### Install
 
 ```bash
-# 1. Activate the virtual environment (or create one & install requirements)
+git clone <your-repository-url>
+cd <repository-folder>
+python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-# 2. (Optional) Start Qdrant in Docker — if skipped, the app automatically uses local embedded Qdrant in ./data/qdrant_db
-docker compose -f docker/docker-compose.yml up -d
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`.
 
-# 3. Run the web app (defaults to free local Ollama if no OpenAI key is set)
+### Start with Ollama (no API key)
+
+Install and start Ollama, then download the chat and embedding models:
+
+```bash
+ollama pull llama3.2
+ollama pull nomic-embed-text
+```
+
+Start the app:
+
+```bash
 python run.py
 ```
 
-Then open `http://127.0.0.1:8000`.
-- **Free Local AI (No API keys):** Select **Ollama** in the top bar (make sure Ollama is running with `llama3.2` and `nomic-embed-text` pulled).
-- **OpenAI / Mem0 Cloud:** Click **Settings & Keys** in the bottom-left sidebar to add `OPENAI_API_KEY` or `MEM0_API_KEY` (or edit `.env`).
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). In the top bar, choose **Ollama**. If Ollama is running on another machine, set `OLLAMA_BASE_URL` to a URL the app server can reach.
+
+### Start with OpenAI
+
+Set `OPENAI_API_KEY` in your environment or in a local `.env` file, then run `python run.py`. Select **OpenAI** in the top bar. The key is used for chat and, with the OSS memory backend, memory extraction and embeddings.
+
+Never commit `.env` or paste API keys into source files. `.gitignore` excludes `.env`, the virtual environment, and local data.
+
+## Use the app
+
+1. Choose a profile ID in the sidebar. A profile ID labels data; it is not a login or password.
+2. Select an AI provider and model in the top bar.
+3. Keep **Self-Learning Memory** enabled to recall relevant saved facts and learn from user messages. Turn it off for ordinary chat without memory.
+4. Open **Memory Inspector** to search, add, or delete memories.
+5. Use **Settings & Keys** to configure the provider and memory backend.
+
+The **Mem0 OSS** backend stores data locally in `data/` by default: chat history is in SQLite and vector memories are in Qdrant. The optional **Mem0 Cloud** backend stores memories remotely and requires a `MEM0_API_KEY`; chat history remains in SQLite. Local data can be lost if the host uses temporary storage.
 
 ## Deploy to Render
 
-The repository includes a `render.yaml` Blueprint for the web app. It runs the FastAPI server with a persistent disk mounted at `/var/data`, where chat history and local Qdrant memory data are stored. The Blueprint uses a paid Render web-service plan because persistent disks are not available on free web services.
+The repository includes a `render.yaml` Blueprint. It configures a Python web service, mounts a persistent disk at `/var/data`, and sets the app to use that directory for chat and memory data. Persistent disks require a paid Render service plan. See [Render's disk documentation](https://render.com/docs/disks).
 
-1. Push this project to your GitHub, GitLab, or Bitbucket repository.
-2. In Render, choose **New** → **Blueprint**, connect the repository, and deploy the Blueprint.
-3. When prompted, provide `OPENAI_API_KEY` as a secret. The deployed app uses OpenAI for chat and Mem0 OSS with embedded Qdrant for memory.
-4. Open the deployed `onrender.com` URL after the deploy succeeds.
+1. Push the repository, including `render.yaml`, to GitHub, GitLab, or Bitbucket.
+2. In Render, choose **New → Blueprint** and connect the repository and branch.
+3. Set `OPENAI_API_KEY` as a secret when Render prompts for it. The included Blueprint uses OpenAI chat and Mem0 OSS with embedded Qdrant.
+4. Deploy, then open the service URL shown on the Render dashboard.
 
-The local Ollama service on your computer is not reachable from Render. Use a hosted model provider for the deployed app. Keep API keys in Render environment variables; do not commit `.env`.
+This repository currently supports **OpenAI** and **Ollama** as chat providers. A local Ollama installation on your computer cannot be reached by a hosted Render service through `localhost`; a hosted deployment needs a model provider reachable from Render. If using Ollama, configure an Ollama server reachable by the deployed app and set `OLLAMA_BASE_URL` accordingly.
 
-## CLI Tutorial Scripts Quick Start
-1. Create a venv with Python 3.11+
-2. Install requirements
-3. Run code examples
-4. Run `docker compose up -d` before running the example in the `oss` folder
+## Public deployment and privacy
+
+Anyone with a public service URL can open the app. Profile IDs do not authenticate users, so do not use this app to store sensitive information or treat profiles as private accounts. Add real authentication and per-user authorization before using it with private data or opening it to the public.
+
+## Run the CLI examples
+
+The repository also contains standalone Mem0 examples. Install the requirements above, configure the API keys or local services required by each example, then run the desired script. The examples in `oss/` use Qdrant; start it with `docker compose -f docker/docker-compose.yml up -d` first if you want Docker Qdrant instead of embedded storage.
 
 ## What is mem0?
 
