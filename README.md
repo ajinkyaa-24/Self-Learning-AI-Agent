@@ -19,6 +19,17 @@ Then open `http://127.0.0.1:8000`.
 - **Free Local AI (No API keys):** Select **Ollama** in the top bar (make sure Ollama is running with `llama3.2` and `nomic-embed-text` pulled).
 - **OpenAI / Mem0 Cloud:** Click **Settings & Keys** in the bottom-left sidebar to add `OPENAI_API_KEY` or `MEM0_API_KEY` (or edit `.env`).
 
+## Deploy to Render
+
+The repository includes a `render.yaml` Blueprint for the web app. It runs the FastAPI server with a persistent disk mounted at `/var/data`, where chat history and local Qdrant memory data are stored. The Blueprint uses a paid Render web-service plan because persistent disks are not available on free web services.
+
+1. Push this project to your GitHub, GitLab, or Bitbucket repository.
+2. In Render, choose **New** → **Blueprint**, connect the repository, and deploy the Blueprint.
+3. When prompted, provide `OPENAI_API_KEY` as a secret. The deployed app uses OpenAI for chat and Mem0 OSS with embedded Qdrant for memory.
+4. Open the deployed `onrender.com` URL after the deploy succeeds.
+
+The local Ollama service on your computer is not reachable from Render. Use a hosted model provider for the deployed app. Keep API keys in Render environment variables; do not commit `.env`.
+
 ## CLI Tutorial Scripts Quick Start
 1. Create a venv with Python 3.11+
 2. Install requirements

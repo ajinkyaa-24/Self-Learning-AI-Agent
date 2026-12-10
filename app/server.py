@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -107,8 +108,9 @@ def create_app(
 ) -> FastAPI:
     load_dotenv(env_path)
 
-    store = chat_store or ChatStore(db_path="data/chats.db")
-    mem_svc = memory_service or MemoryService(env_path=env_path, data_dir="data")
+    data_dir = Path(os.getenv("DATA_DIR", "data"))
+    store = chat_store or ChatStore(db_path=data_dir / "chats.db")
+    mem_svc = memory_service or MemoryService(env_path=env_path, data_dir=data_dir)
 
     app = FastAPI(title="Self-Learning AI Agent (Mem0)", version="1.1.0")
 

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: mem0-self-learning-agent
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: mem0-agent-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: DEFAULT_LLM_PROVIDER
+        value: openai
+      - key: DEFAULT_MEMORY_MODE
+        value: oss
+      - key: OPENAI_API_KEY
+        sync: false
