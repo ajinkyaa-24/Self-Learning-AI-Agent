@@ -1,6 +1,25 @@
 # How to Build Long-Term Memory for AI Agents with mem0
 
-## Quick Start
+## ChatGPT-Style Web Interface (Quick Start)
+
+Launch the full web UI (streaming chat, conversation history, multi-user profiles, OSS/Cloud switcher, and Live Memory Inspector):
+
+```bash
+# 1. Activate the virtual environment (or create one & install requirements)
+source .venv/bin/activate
+
+# 2. (Optional) Start Qdrant in Docker — if skipped, the app automatically uses local embedded Qdrant in ./data/qdrant_db
+docker compose -f docker/docker-compose.yml up -d
+
+# 3. Run the web app (defaults to free local Ollama if no OpenAI key is set)
+python run.py
+```
+
+Then open `http://127.0.0.1:8000`.
+- **Free Local AI (No API keys):** Select **Ollama** in the top bar (make sure Ollama is running with `llama3.2` and `nomic-embed-text` pulled).
+- **OpenAI / Mem0 Cloud:** Click **Settings & Keys** in the bottom-left sidebar to add `OPENAI_API_KEY` or `MEM0_API_KEY` (or edit `.env`).
+
+## CLI Tutorial Scripts Quick Start
 1. Create a venv with Python 3.11+
 2. Install requirements
 3. Run code examples

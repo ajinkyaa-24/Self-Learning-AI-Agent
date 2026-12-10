@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mem0 Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <button id="collapse-sidebar-btn" class="icon-btn" title="Close sidebar" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+        </button>
+        <button id="new-chat-btn" class="icon-btn" title="New chat" aria-label="New chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="conversation-list" class="conversation-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="open-settings-btn" class="footer-row-btn" title="Settings & Profile">
+          <span class="user-avatar" id="user-avatar-initial">D</span>
+          <span class="footer-user-meta">
+            <span id="sidebar-user-name" class="footer-user-name">default_user</span>
+            <span id="sidebar-provider-sub" class="footer-user-sub">Ollama · Local</span>
+          </span>
+          <span id="status-dot" class="status-dot"></span>
+        </button>
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Canvas -->
+    <main class="chat-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="expand-sidebar-btn" class="icon-btn hidden" title="Open sidebar" aria-label="Open sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+          <select id="model-select" class="model-select" aria-label="Select model">
+            <option value="llama3.2">llama3.2</option>
+          </select>
+        </div>
+
+        <div class="topbar-right">
+          <button id="toggle-inspector-btn" class="memory-pill-btn" title="View learned memories">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z" />
+              <path d="M9 21h6" />
+            </svg>
+            <span>Memories</span>
+            <span id="memory-count-badge" class="memory-count">0</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="chat-scroll" class="chat-scroll">
+        <div id="welcome-screen" class="welcome-screen">
+          <h1>What can I help with?</h1>
+          <div class="starter-row">
+            <button class="starter-chip" data-prompt="Hi! My name is Ajinkya and I'm building AI projects with Python.">
+              Introduce yourself
+            </button>
+            <button class="starter-chip" data-prompt="What do you remember about me?">
+              Ask what I remember
+            </button>
+            <button class="starter-chip" data-prompt="Help me brainstorm a clean Python automation project.">
+              Brainstorm a project
+            </button>
+          </div>
+        </div>
+
+        <div id="message-list" class="message-list hidden"></div>
+      </section>
+
+      <footer class="composer-wrap">
+        <form id="chat-form" class="composer-box">
+          <textarea
+            id="chat-input"
+            class="chat-input"
+            rows="1"
+            placeholder="Message Mem0..."
+            autocomplete="off"
+          ></textarea>
+          <button id="stop-btn" type="button" class="send-btn stop hidden" title="Stop generating" aria-label="Stop generating">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+            </svg>
+          </button>
+          <button id="send-btn" type="submit" class="send-btn" title="Send message" aria-label="Send message" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5" />
+              <polyline points="5 12 12 5 19 12" />
+            </svg>
+          </button>
+        </form>
+      </footer>
+    </main>
+
+    <!-- Slide-over Memory Drawer (Closed by default) -->
+    <aside id="memory-inspector" class="inspector collapsed">
+      <div class="inspector-header">
+        <div>
+          <h2>Saved Memories</h2>
+          <div id="backend-label" class="backend-label">Local Qdrant</div>
+        </div>
+        <div class="inspector-header-actions">
+          <button id="refresh-memories-btn" class="icon-btn small" title="Refresh" aria-label="Refresh memories">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10" />
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+            </svg>
+          </button>
+          <button id="close-inspector-btn" class="icon-btn small" title="Close" aria-label="Close memories">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="inspector-tools">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="memory-search-input" type="search" placeholder="Search memories..." />
+        </div>
+
+        <form id="add-memory-form" class="add-memory-form">
+          <input id="manual-memory-input" type="text" placeholder="Add a fact..." />
+          <button type="submit" class="btn-secondary small">Add</button>
+        </form>
+      </div>
+
+      <div id="memory-list" class="memory-list"></div>
+
+      <div class="inspector-footer">
+        <button id="clear-memories-btn" class="btn-danger-ghost">Clear all memories</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="close-settings-btn" class="icon-btn" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="settings-form" class="modal-body">
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="status-item-label">Ollama (Local)</span>
+            <span id="status-ollama" class="status-pill">Checking...</span>
+          </div>
+          <div class="status-item">
+            <span class="status-item-label">OpenAI Key</span>
+            <span id="status-openai" class="status-pill">Checking...</span>
+          </div>
+          <div class="status-item">
+            <span class="status-item-label">Mem0 Cloud Key</span>
+            <span id="status-mem0" class="status-pill">Checking...</span>
+          </div>
+          <div class="status-item">
+            <span class="status-item-label">Vector Store</span>
+            <span id="status-oss" class="status-value">Checking...</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="user-select">Memory Profile (User ID)</label>
+            <div class="inline-field">
+              <select id="user-select"></select>
+              <button type="button" id="add-user-btn" class="btn-secondary small">+ New</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="settings-memory-enabled">Self-Learning Memory</label>
+            <select id="settings-memory-enabled">
+              <option value="on">Enabled (Auto recall &amp; learn)</option>
+              <option value="off">Disabled (Standard chat)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="settings-default-provider">AI Provider</label>
+            <select id="settings-default-provider">
+              <option value="ollama">Ollama (Free Local)</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="settings-default-mode">Memory Backend</label>
+            <select id="settings-default-mode">
+              <option value="oss">Mem0 OSS (Local / Docker)</option>
+              <option value="cloud">Mem0 Cloud (api.mem0.ai)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="settings-ollama-url">Ollama Base URL</label>
+            <input id="settings-ollama-url" type="text" placeholder="http://localhost:11434" />
+          </div>
+          <div class="field">
+            <label for="settings-default-model">Default Model</label>
+            <input id="settings-default-model" type="text" placeholder="llama3.2 or gpt-4o-mini" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="settings-openai-key">OpenAI API Key (optional)</label>
+            <input id="settings-openai-key" type="password" placeholder="sk-..." autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="settings-mem0-key">Mem0 Cloud Key (optional)</label>
+            <input id="settings-mem0-key" type="password" placeholder="m0-..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancel-settings-btn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
